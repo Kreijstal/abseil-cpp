@@ -20,18 +20,21 @@
 namespace absl {
 ABSL_NAMESPACE_BEGIN
 namespace base_internal {
+#if defined(__CYGWIN__) && defined(tracing_internal_EXPORTS)
+#define ABSL_TRACING_WEAK_ATTRIBUTE
+#else
+#define ABSL_TRACING_WEAK_ATTRIBUTE ABSL_ATTRIBUTE_WEAK
+#endif
 
 extern "C" {
-
-ABSL_ATTRIBUTE_WEAK void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceWait)(
+ABSL_TRACING_WEAK_ATTRIBUTE void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceWait)(
     const void*, ObjectKind) {}
-ABSL_ATTRIBUTE_WEAK void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceContinue)(
+ABSL_TRACING_WEAK_ATTRIBUTE void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceContinue)(
     const void*, ObjectKind) {}
-ABSL_ATTRIBUTE_WEAK void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceSignal)(
+ABSL_TRACING_WEAK_ATTRIBUTE void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceSignal)(
     const void*, ObjectKind) {}
-ABSL_ATTRIBUTE_WEAK void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceObserved)(
+ABSL_TRACING_WEAK_ATTRIBUTE void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceObserved)(
     const void*, ObjectKind) {}
-
 }  // extern "C"
 
 }  // namespace base_internal

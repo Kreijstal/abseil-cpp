@@ -231,7 +231,12 @@ absl_cc_library(
     absl::raw_logging_internal
     Threads::Threads
 )
-
+if((WIN32 OR CYGWIN) AND BUILD_SHARED_LIBS)
+  set_source_files_properties(
+    "internal/low_level_alloc.cc"
+    PROPERTIES COMPILE_DEFINITIONS ABSL_MALLOC_INTERNAL_BUILD_DLL
+  )
+endif()
 # Internal-only target, do not depend on directly.
 absl_cc_library(
   NAME

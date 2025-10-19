@@ -15,6 +15,16 @@
 #ifndef ABSL_BASE_INTERNAL_TRACING_H_
 #define ABSL_BASE_INTERNAL_TRACING_H_
 
+#if (defined(_WIN32) || defined(__CYGWIN__)) && defined(ABSL_BUILD_DLL)
+  #if defined(tracing_internal_EXPORTS)
+    #define ABSL_TRACING_INTERNAL_EXPORT __declspec(dllexport)
+  #else
+    #define ABSL_TRACING_INTERNAL_EXPORT __declspec(dllimport)
+  #endif
+#else
+  #define ABSL_TRACING_INTERNAL_EXPORT
+#endif
+
 #include "absl/base/config.h"
 
 namespace absl {
@@ -47,13 +57,13 @@ void TraceObserved(const void* object, ObjectKind kind);
 // ---------------------------------------------------------------------------
 extern "C" {
 
-  void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceWait)(const void* object,
+  ABSL_TRACING_INTERNAL_EXPORT void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceWait)(const void* object,
                                                      ObjectKind kind);
-  void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceContinue)(const void* object,
+ABSL_TRACING_INTERNAL_EXPORT  void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceContinue)(const void* object,
                                                          ObjectKind kind);
-  void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceSignal)(const void* object,
+ABSL_TRACING_INTERNAL_EXPORT  void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceSignal)(const void* object,
                                                        ObjectKind kind);
-  void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceObserved)(const void* object,
+ABSL_TRACING_INTERNAL_EXPORT  void ABSL_INTERNAL_C_SYMBOL(AbslInternalTraceObserved)(const void* object,
                                                          ObjectKind kind);
 
 }  // extern "C"

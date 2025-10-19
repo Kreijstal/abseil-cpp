@@ -143,10 +143,10 @@ absl::base_internal::AtomicHook<LogFilterAndPrefixHook>
 ABSL_INTERNAL_ATOMIC_HOOK_ATTRIBUTES
 absl::base_internal::AtomicHook<AbortHook> abort_hook;
 
-void RawLogVA(absl::LogSeverity severity, const char* file, int line,
-              const char* format, va_list ap) ABSL_PRINTF_ATTRIBUTE(4, 0);
-void RawLogVA(absl::LogSeverity severity, const char* file, int line,
-              const char* format, va_list ap) {
+ABSL_ATTRIBUTE_UNUSED static void RawLogVA(absl::LogSeverity severity, const char* file, int line,
+                                           const char* format, va_list ap) ABSL_PRINTF_ATTRIBUTE(4, 0);
+ABSL_ATTRIBUTE_UNUSED static void RawLogVA(absl::LogSeverity severity, const char* file, int line,
+                                           const char* format, va_list ap) {
   char buffer[kLogBufSize];
   char* buf = buffer;
   int size = sizeof(buffer);
@@ -244,8 +244,8 @@ void AsyncSignalSafeWriteError(const char* s, size_t len) {
 #endif
 }
 
-void RawLog(absl::LogSeverity severity, const char* file, int line,
-            const char* format, ...) {
+ABSL_DLL void RawLog(absl::LogSeverity severity, const char* file, int line,
+                     const char* format, ...) {
   va_list ap;
   va_start(ap, format);
   RawLogVA(severity, file, line, format, ap);

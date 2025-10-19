@@ -24,6 +24,9 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#ifdef __CYGWIN__
+#include <windows.h>
+#endif
 #endif
 
 #ifdef __linux__
@@ -361,7 +364,7 @@ static double GetNominalCPUFrequency() {
 
 #endif
 
-ABSL_CONST_INIT static once_flag init_num_cpus_once;
+ABSL_CONST_INIT static absl::once_flag init_num_cpus_once;
 ABSL_CONST_INIT static int num_cpus = 0;
 
 // NumCPUs() may be called before main() and before malloc is properly
@@ -373,7 +376,7 @@ int NumCPUs() {
 }
 
 // A default frequency of 0.0 might be dangerous if it is used in division.
-ABSL_CONST_INIT static once_flag init_nominal_cpu_frequency_once;
+ABSL_CONST_INIT static absl::once_flag init_nominal_cpu_frequency_once;
 ABSL_CONST_INIT static double nominal_cpu_frequency = 1.0;
 
 // NominalCPUFrequency() may be called before main() and before malloc is
@@ -472,7 +475,13 @@ pid_t GetTID() {
 pid_t GetTID() {
   // `pthread_t` need not be arithmetic per POSIX; platforms where it isn't
   // should be handled above.
+#ifdef __CYGWIN__
+  // On Cygwin, pthread_t is a pointer type which can't be directly cast to pid_t
+  // Use Windows API to get the actual thread ID
+  return static_cast<pid_t>(GetCurrentThreadId());
+#else
   return static_cast<pid_t>(pthread_self());
+#endif
 }
 
 #endif

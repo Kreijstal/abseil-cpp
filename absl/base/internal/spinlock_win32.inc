@@ -16,9 +16,22 @@
 
 #include <windows.h>
 #include <atomic>
+#include "absl/base/attributes.h"
 #include "absl/base/internal/scheduling_mode.h"
+#include "absl/base/port.h"  // For ABSL_INTERNAL_C_SYMBOL
 
 extern "C" {
+
+// Export the symbols when building the DLL
+#if defined(_WIN32) || defined(__CYGWIN__)
+#ifdef ABSL_BUILD_DLL
+#define ABSL_SPINLOCK_EXPORT __declspec(dllexport)
+#else
+#define ABSL_SPINLOCK_EXPORT __declspec(dllimport)
+#endif
+#else
+#define ABSL_SPINLOCK_EXPORT
+#endif
 
 void ABSL_INTERNAL_C_SYMBOL(AbslInternalSpinLockDelay)(
     std::atomic<uint32_t>* /* lock_word */, uint32_t /* value */, int loop,

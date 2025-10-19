@@ -33,7 +33,11 @@
 #include "absl/base/macros.h"
 #include "absl/base/port.h"
 #include "absl/base/thread_annotations.h"
-
+#if defined(__CYGWIN__) && defined(time_EXPORTS)
+#define ABSL_INTERNAL_WEAK_FOR_DLL
+#else
+#define ABSL_INTERNAL_WEAK_FOR_DLL ABSL_ATTRIBUTE_WEAK
+#endif
 namespace absl {
 ABSL_NAMESPACE_BEGIN
 Time Now() {
@@ -589,7 +593,7 @@ ABSL_NAMESPACE_END
 
 extern "C" {
 
-ABSL_ATTRIBUTE_WEAK void ABSL_INTERNAL_C_SYMBOL(AbslInternalSleepFor)(
+ABSL_INTERNAL_WEAK_FOR_DLL void ABSL_INTERNAL_C_SYMBOL(AbslInternalSleepFor)(
     absl::Duration duration) {
   while (duration > absl::ZeroDuration()) {
     absl::Duration to_sleep = std::min(duration, absl::MaxSleep());

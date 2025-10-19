@@ -23,7 +23,11 @@
 #include "absl/base/attributes.h"
 #include "absl/base/internal/thread_identity.h"
 #include "absl/synchronization/internal/waiter.h"
-
+#if defined(__CYGWIN__) && defined(synchronization_EXPORTS)
+#define ABSL_INTERNAL_WEAK_FOR_DLL
+#else
+#define ABSL_INTERNAL_WEAK_FOR_DLL ABSL_ATTRIBUTE_WEAK
+#endif
 namespace absl {
 ABSL_NAMESPACE_BEGIN
 namespace synchronization_internal {
@@ -57,23 +61,23 @@ ABSL_NAMESPACE_END
 
 extern "C" {
 
-ABSL_ATTRIBUTE_WEAK void ABSL_INTERNAL_C_SYMBOL(AbslInternalPerThreadSemInit)(
+ABSL_INTERNAL_WEAK_FOR_DLL void ABSL_INTERNAL_C_SYMBOL(AbslInternalPerThreadSemInit)(
     absl::base_internal::ThreadIdentity *identity) {
   new (absl::synchronization_internal::Waiter::GetWaiter(identity))
       absl::synchronization_internal::Waiter();
 }
 
-ABSL_ATTRIBUTE_WEAK void ABSL_INTERNAL_C_SYMBOL(AbslInternalPerThreadSemPost)(
+ABSL_INTERNAL_WEAK_FOR_DLL void ABSL_INTERNAL_C_SYMBOL(AbslInternalPerThreadSemPost)(
     absl::base_internal::ThreadIdentity *identity) {
   absl::synchronization_internal::Waiter::GetWaiter(identity)->Post();
 }
 
-ABSL_ATTRIBUTE_WEAK void ABSL_INTERNAL_C_SYMBOL(AbslInternalPerThreadSemPoke)(
+ABSL_INTERNAL_WEAK_FOR_DLL void ABSL_INTERNAL_C_SYMBOL(AbslInternalPerThreadSemPoke)(
     absl::base_internal::ThreadIdentity *identity) {
   absl::synchronization_internal::Waiter::GetWaiter(identity)->Poke();
 }
 
-ABSL_ATTRIBUTE_WEAK bool ABSL_INTERNAL_C_SYMBOL(AbslInternalPerThreadSemWait)(
+ABSL_INTERNAL_WEAK_FOR_DLL bool ABSL_INTERNAL_C_SYMBOL(AbslInternalPerThreadSemWait)(
     absl::synchronization_internal::KernelTimeout t) {
   bool timeout = false;
   absl::base_internal::ThreadIdentity *identity;
