@@ -16,6 +16,18 @@
 #ifndef ABSL_BASE_INTERNAL_LOW_LEVEL_ALLOC_H_
 #define ABSL_BASE_INTERNAL_LOW_LEVEL_ALLOC_H_
 
+
+#if (defined(_WIN32) || defined(__CYGWIN__)) && defined(ABSL_BUILD_DLL)
+  #if defined(malloc_internal_EXPORTS) // <-- Use the correct flag
+    #define ABSL_LOW_LEVEL_ALLOC_EXPORT __declspec(dllexport) __attribute__((noinline))
+  #else
+    #define ABSL_LOW_LEVEL_ALLOC_EXPORT __declspec(dllimport) __attribute__((noinline))
+  #endif
+#else
+  #define ABSL_LOW_LEVEL_ALLOC_EXPORT
+#endif
+
+
 // A simple thread-safe memory allocator that does not depend on
 // mutexes or thread-specific data.  It is intended to be used
 // sparingly, and only when malloc() would introduce an unwanted
@@ -36,7 +48,7 @@
 // LowLevelAlloc.
 #ifdef ABSL_LOW_LEVEL_ALLOC_MISSING
 #error ABSL_LOW_LEVEL_ALLOC_MISSING cannot be directly set
-#elif !defined(ABSL_HAVE_MMAP) && !defined(_WIN32)
+#elif !defined(ABSL_HAVE_MMAP) && !defined(_WIN32) && !defined(__CYGWIN__)
 #define ABSL_LOW_LEVEL_ALLOC_MISSING 1
 #endif
 
@@ -69,8 +81,8 @@ class LowLevelAlloc {
   // Returns 0 if passed request==0.
   // Does not return 0 under other circumstances; it crashes if memory
   // is not available.
-  static void *Alloc(size_t request) ABSL_ATTRIBUTE_SECTION(malloc_hook);
-  static void *AllocWithArena(size_t request, Arena *arena)
+  ABSL_LOW_LEVEL_ALLOC_EXPORT static void *Alloc(size_t request) ABSL_ATTRIBUTE_SECTION(malloc_hook);
+  ABSL_LOW_LEVEL_ALLOC_EXPORT static void *AllocWithArena(size_t request, Arena *arena)
       ABSL_ATTRIBUTE_SECTION(malloc_hook);
 
   // Deallocates a region of memory that was previously allocated with
@@ -78,7 +90,7 @@ class LowLevelAlloc {
   // or must have been returned from a call to Alloc() and not yet passed to
   // Free() since that call to Alloc().  The space is returned to the arena
   // from which it was allocated.
-  static void Free(void *s) ABSL_ATTRIBUTE_SECTION(malloc_hook);
+  ABSL_LOW_LEVEL_ALLOC_EXPORT static void Free(void *s) ABSL_ATTRIBUTE_SECTION(malloc_hook);
 
   // ABSL_ATTRIBUTE_SECTION(malloc_hook) for Alloc* and Free
   // are to put all callers of MallocHook::Invoke* in this module
@@ -104,27 +116,27 @@ class LowLevelAlloc {
   // the provided flags.  For example, the call NewArena(kAsyncSignalSafe)
   // is itself async-signal-safe, as well as generatating an arena that provides
   // async-signal-safe Alloc/Free.
-  static Arena *NewArena(uint32_t flags);
+ ABSL_LOW_LEVEL_ALLOC_EXPORT static Arena *NewArena(uint32_t flags);
 
   // Destroys an arena allocated by NewArena and returns true,
   // provided no allocated blocks remain in the arena.
   // If allocated blocks remain in the arena, does nothing and
   // returns false.
   // It is illegal to attempt to destroy the DefaultArena().
-  static bool DeleteArena(Arena *arena);
+ABSL_LOW_LEVEL_ALLOC_EXPORT  static bool DeleteArena(Arena *arena);
 
   // The default arena that always exists.
-  static Arena *DefaultArena();
+ABSL_LOW_LEVEL_ALLOC_EXPORT  static Arena *DefaultArena();
 
  private:
   LowLevelAlloc();      // no instances
 };
 
 // Returns a global async-signal-safe arena for LowLevelAlloc.
-LowLevelAlloc::Arena *SigSafeArena();
+ABSL_LOW_LEVEL_ALLOC_EXPORT LowLevelAlloc::Arena *SigSafeArena();
 
 // Ensures the global async-signal-safe arena for LowLevelAlloc is initialized.
-void InitSigSafeArena();
+ABSL_LOW_LEVEL_ALLOC_EXPORT void InitSigSafeArena();
 
 }  // namespace base_internal
 ABSL_NAMESPACE_END

@@ -15,13 +15,17 @@
 #include "absl/container/internal/hashtablez_sampler.h"
 
 #include "absl/base/attributes.h"
-
+#if defined(__CYGWIN__) && defined(hashtablez_sampler_EXPORTS)
+#define ABSL_INTERNAL_WEAK_FOR_DLL
+#else
+#define ABSL_INTERNAL_WEAK_FOR_DLL ABSL_ATTRIBUTE_WEAK
+#endif
 namespace absl {
 ABSL_NAMESPACE_BEGIN
 namespace container_internal {
 
 // See hashtablez_sampler.h for details.
-extern "C" ABSL_ATTRIBUTE_WEAK bool ABSL_INTERNAL_C_SYMBOL(
+extern "C" ABSL_INTERNAL_WEAK_FOR_DLL bool ABSL_INTERNAL_C_SYMBOL(
     AbslContainerInternalSampleEverything)() {
   return false;
 }

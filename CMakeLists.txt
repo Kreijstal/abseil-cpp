@@ -24,6 +24,10 @@ if (POLICY CMP0141)
 endif (POLICY CMP0141)
 
 project(absl LANGUAGES CXX)
+if(CYGWIN AND BUILD_SHARED_LIBS)
+  set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
+endif()
+
 set(ABSL_SOVERSION 0)
 include(CTest)
 
@@ -165,6 +169,11 @@ if((BUILD_TESTING AND ABSL_BUILD_TESTING) OR ABSL_BUILD_TEST_HELPERS)
     endif()
     include(CMake/Googletest/DownloadGTest.cmake)
   endif()
+endif()
+
+# Add definitions for building DLLs on Windows/Cygwin
+if(WIN32 OR CYGWIN)
+  add_compile_definitions(ABSL_BUILD_DLL)
 endif()
 
 add_subdirectory(absl)

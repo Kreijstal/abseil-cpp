@@ -38,9 +38,10 @@
 // Operating System Check
 // -----------------------------------------------------------------------------
 
-#if defined(__CYGWIN__)
-#error "Cygwin is not supported."
-#endif
+// Cygwin is now conditionally supported with fixes for specific issues.
+// #if defined(__CYGWIN__)
+// #error "Cygwin is not supported."
+// #endif
 
 // -----------------------------------------------------------------------------
 // Toolchain Check

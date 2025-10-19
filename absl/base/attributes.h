@@ -327,8 +327,12 @@
 // whatever section its caller is placed into.
 //
 #ifndef ABSL_ATTRIBUTE_SECTION
+#if (defined(_WIN32) || defined(__CYGWIN__)) && defined(ABSL_BUILD_DLL)
+#define ABSL_ATTRIBUTE_SECTION(name)
+#else
 #define ABSL_ATTRIBUTE_SECTION(name) \
   __attribute__((section(#name))) __attribute__((noinline))
+#endif
 #endif
 
 // ABSL_ATTRIBUTE_SECTION_VARIABLE

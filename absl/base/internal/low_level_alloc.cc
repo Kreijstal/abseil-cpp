@@ -36,7 +36,7 @@
 // LowLevelAlloc.
 #ifndef ABSL_LOW_LEVEL_ALLOC_MISSING
 
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__CYGWIN__)
 #include <pthread.h>
 #include <signal.h>
 #include <sys/mman.h>
@@ -226,11 +226,11 @@ struct LowLevelAlloc::Arena {
 // An async-signal-safe arena for LowLevelAlloc
 static std::atomic<base_internal::LowLevelAlloc::Arena *> g_sig_safe_arena;
 
-base_internal::LowLevelAlloc::Arena *SigSafeArena() {
+ABSL_LOW_LEVEL_ALLOC_EXPORT base_internal::LowLevelAlloc::Arena *SigSafeArena() {
   return g_sig_safe_arena.load(std::memory_order_acquire);
 }
 
-void InitSigSafeArena() {
+ABSL_LOW_LEVEL_ALLOC_EXPORT void InitSigSafeArena() {
   if (SigSafeArena() == nullptr) {
     uint32_t flags = 0;
 #ifndef ABSL_LOW_LEVEL_ALLOC_ASYNC_SIGNAL_SAFE_MISSING
@@ -311,7 +311,7 @@ class ABSL_SCOPED_LOCKABLE ArenaLock {
   explicit ArenaLock(LowLevelAlloc::Arena *arena)
       ABSL_EXCLUSIVE_LOCK_FUNCTION(arena->mu)
       : arena_(arena) {
-#ifndef ABSL_LOW_LEVEL_ALLOC_ASYNC_SIGNAL_SAFE_MISSING
+#if !defined(__CYGWIN__) && !defined(ABSL_LOW_LEVEL_ALLOC_ASYNC_SIGNAL_SAFE_MISSING)
     if ((arena->flags & LowLevelAlloc::kAsyncSignalSafe) != 0) {
       sigset_t all;
       sigfillset(&all);
@@ -323,7 +323,7 @@ class ABSL_SCOPED_LOCKABLE ArenaLock {
   ~ArenaLock() { ABSL_RAW_CHECK(left_, "haven't left Arena region"); }
   void Leave() ABSL_UNLOCK_FUNCTION() {
     arena_->mu.unlock();
-#ifndef ABSL_LOW_LEVEL_ALLOC_ASYNC_SIGNAL_SAFE_MISSING
+#if !defined(__CYGWIN__) && !defined(ABSL_LOW_LEVEL_ALLOC_ASYNC_SIGNAL_SAFE_MISSING)
     if (mask_valid_) {
       const int err = pthread_sigmask(SIG_SETMASK, &mask_, nullptr);
       if (err != 0) {
@@ -354,7 +354,7 @@ inline static uintptr_t Magic(uintptr_t magic, AllocList::Header *ptr) {
 
 namespace {
 size_t GetPageSize() {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__CYGWIN__)
   SYSTEM_INFO system_info;
   GetSystemInfo(&system_info);
   return std::max(system_info.dwPageSize, system_info.dwAllocationGranularity);
@@ -431,7 +431,7 @@ bool LowLevelAlloc::DeleteArena(Arena *arena) {
     ABSL_RAW_CHECK(reinterpret_cast<uintptr_t>(region) % arena->pagesize == 0,
                    "empty arena has non-page-aligned block");
     int munmap_result;
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__CYGWIN__)
     munmap_result = VirtualFree(region, 0, MEM_RELEASE);
     ABSL_RAW_CHECK(munmap_result != 0,
                    "LowLevelAlloc::DeleteArena: VitualFree failed");
@@ -449,7 +449,7 @@ bool LowLevelAlloc::DeleteArena(Arena *arena) {
       ABSL_RAW_LOG(FATAL, "LowLevelAlloc::DeleteArena: munmap failed: %d",
                    errno);
     }
-#endif  // _WIN32
+#endif  // defined(_WIN32) || defined(__CYGWIN__)
   }
   section.Leave();
   arena->~Arena();
@@ -535,7 +535,7 @@ static void AddToFreelist(void *v, LowLevelAlloc::Arena *arena)
 
 // Frees storage allocated by LowLevelAlloc::Alloc().
 // L < arena->mu
-void LowLevelAlloc::Free(void *v) {
+ABSL_LOW_LEVEL_ALLOC_EXPORT void LowLevelAlloc::Free(void *v) {
   if (v != nullptr) {
     AllocList *f = reinterpret_cast<AllocList *>(reinterpret_cast<char *>(v) -
                                                  sizeof(f->header));
@@ -578,7 +578,7 @@ static void *DoAllocWithArena(size_t request, LowLevelAlloc::Arena *arena) {
       // the chances/impact of fragmentation:
       size_t new_pages_size = RoundUp(req_rnd, arena->pagesize * 16);
       void *new_pages;
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__CYGWIN__)
       new_pages = VirtualAlloc(nullptr, new_pages_size,
                                MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
       ABSL_RAW_CHECK(new_pages != nullptr, "VirtualAlloc failed");
@@ -643,16 +643,17 @@ static void *DoAllocWithArena(size_t request, LowLevelAlloc::Arena *arena) {
   return result;
 }
 
-void *LowLevelAlloc::Alloc(size_t request) {
+ABSL_LOW_LEVEL_ALLOC_EXPORT void *LowLevelAlloc::Alloc(size_t request) {
   void *result = DoAllocWithArena(request, DefaultArena());
   return result;
 }
 
-void *LowLevelAlloc::AllocWithArena(size_t request, Arena *arena) {
+ABSL_LOW_LEVEL_ALLOC_EXPORT void *LowLevelAlloc::AllocWithArena(size_t request, Arena *arena) {
   ABSL_RAW_CHECK(arena != nullptr, "must pass a valid arena");
   void *result = DoAllocWithArena(request, arena);
   return result;
 }
+
 
 }  // namespace base_internal
 ABSL_NAMESPACE_END
